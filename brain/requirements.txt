@@ -1,0 +1,4 @@
+voqalize-agent-sdk==0.18.0
+openai>=1.50.0
+pydantic>=2.7.0
+truststore>=0.10

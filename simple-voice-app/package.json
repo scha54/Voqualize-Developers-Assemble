@@ -1,0 +1,23 @@
+{
+  "name": "unwritten-simple-voice-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal Express + TypeScript web app connected to Voqalize agent 06b2a8bf-21f1-722d-8000-1fdfb0da6811.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

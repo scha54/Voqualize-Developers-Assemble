@@ -1,0 +1,27 @@
+{
+  "stage": 1,
+  "id": "unwritten_residence",
+  "moves": [
+    {
+      "id": "unwritten.spotlight_field",
+      "verb": "show",
+      "class": "look",
+      "args": [{ "name": "field" }, { "name": "message" }],
+      "say": "{show: fullName | Write your legal name as printed on your ID} rings a form field and shows a plain-language tip."
+    },
+    {
+      "id": "unwritten.set_field",
+      "verb": "fill",
+      "class": "reversible",
+      "args": [{ "name": "field" }, { "name": "value" }],
+      "say": "{fill: district | Kolkata} fills a single field in the simulated residence certificate form."
+    },
+    {
+      "id": "unwritten.navigate_step",
+      "verb": "step",
+      "class": "navigate",
+      "args": [{ "name": "step" }],
+      "say": "{step: 2} navigates the simulator to Identity (0), Address (1), Documents (2), or Review (3)."
+    }
+  ]
+}

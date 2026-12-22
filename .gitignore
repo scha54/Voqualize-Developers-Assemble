@@ -1,0 +1,25 @@
+# Dependencies
+/node_modules
+/simple-voice-app/node_modules
+/simple-voice-app/dist
+/.venv
+__pycache__/
+*.pyc
+
+# Next.js build output
+/.next
+/out
+next-env.d.ts
+
+# Local environment secrets — NEVER commit
+.env
+.env.local
+.env*.local
+brain/.env
+brain/.sessions.json
+simple-voice-app/.env
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log

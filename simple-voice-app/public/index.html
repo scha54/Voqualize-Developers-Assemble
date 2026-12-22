@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unwritten · Simple Voqalize Voice App</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "@pipecat-ai/client-js": "https://esm.sh/@pipecat-ai/client-js@^1.13.0",
+          "@voqalize/client-transport": "https://esm.sh/@voqalize/client-transport@0.5.0?external=@pipecat-ai/client-js"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --card: #fffdf9;
+        --ink: #172b2a;
+        --muted: #546967;
+        --border: #e4dbcd;
+        --accent: #c86432;
+        --accent-soft: #faece3;
+        --ok: #2d6a4f;
+        --ok-soft: #e7f3ec;
+        --err: #b42318;
+        --err-soft: #fdedeb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 720px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(23, 43, 42, 0.06);
+        overflow: hidden;
+      }
+      header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: linear-gradient(135deg, #fdf5ed 0%, #fffdf9 100%);
+      }
+      h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+      .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #f2ece2;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .pill.live { background: var(--ok-soft); color: var(--ok); border-color: #c4e0cf; }
+      .pill.speaking { background: var(--accent-soft); color: var(--accent); border-color: #f0cdb9; }
+      .pill.error { background: var(--err-soft); color: var(--err); border-color: #f5c2bc; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+      .controls {
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      button {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.1s ease, background 0.15s ease;
+      }
+      button:active { transform: scale(0.98); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.primary:hover:not(:disabled) { background: #b25527; }
+      button.danger { background: var(--err); border-color: var(--err); color: #fff; }
+      .transcript {
+        height: 280px;
+        overflow-y: auto;
+        padding: 18px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #fcfaf6;
+      }
+      .msg {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .msg.bot {
+        align-self: flex-start;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--ink);
+        color: #faf7f2;
+        border-bottom-right-radius: 4px;
+      }
+      .msg.meta {
+        align-self: center;
+        font-size: 12px;
+        color: var(--muted);
+        background: #f2ece2;
+        padding: 5px 10px;
+        border-radius: 999px;
+      }
+      form {
+        display: flex;
+        gap: 10px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--border);
+        background: var(--card);
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 14px;
+        color: var(--ink);
+      }
+      input[type="text"]:focus { outline: 2px solid rgba(200, 100, 50, 0.3); border-color: var(--accent); }
+      .error-box {
+        margin: 12px 24px 0;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--err-soft);
+        border: 1px solid #f5c2bc;
+        color: var(--err);
+        font-size: 13px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div>
+          <h1>Unwritten · Voice Agent Demo</h1>
+          <p class="sub">Agent ID: <code>06b2a8bf-21f1-722d-8000-1fdfb0da6811</code></p>
+        </div>
+        <span id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Idle</span></span>
+      </header>
+
+      <div id="errorBox" class="error-box"></div>
+
+      <div class="controls">
+        <button id="startBtn" class="primary">Start Voice Call</button>
+        <button id="muteBtn" disabled>Mute Mic</button>
+        <button id="endBtn" class="danger" disabled>End Call</button>
+      </div>
+
+      <section id="transcript" class="transcript" aria-live="polite">
+        <div class="msg meta">Click “Start Voice Call” and allow microphone access. Try saying: “I want to apply for a residence certificate”.</div>
+      </section>
+
+      <form id="chatForm">
+        <input id="chatInput" type="text" placeholder="Or type a message to send into the live call…" disabled />
+        <button id="sendBtn" type="submit" disabled>Send</button>
+      </form>
+    </main>
+
+    <script type="module">
+      import { PipecatClient, RTVIEvent } from "@pipecat-ai/client-js";
+      import { createVoqalizeTransport } from "@voqalize/client-transport";
+
+      const startBtn = document.getElementById("startBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const endBtn = document.getElementById("endBtn");
+      const statusPill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      const transcript = document.getElementById("transcript");
+      const errorBox = document.getElementById("errorBox");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      let client = null;
+      let muted = false;
+
+      function setStatus(label, cls = "") {
+        statusText.textContent = label;
+        statusPill.className = "pill" + (cls ? " " + cls : "");
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = msg ? "block" : "none";
+      }
+
+      function addMessage(role, text) {
+        const div = document.createElement("div");
+        div.className = "msg " + role;
+        div.textContent = text;
+        transcript.appendChild(div);
+        transcript.scrollTop = transcript.scrollHeight;
+      }
+
+      // Required by @voqalize/client-transport: convert JSON headers object to a Headers instance.
+      const withRealHeaders = (p) => ({
+        ...p,
+        webrtc_request_params: {
+          ...p.webrtc_request_params,
+          headers: new Headers(p.webrtc_request_params.headers),
+        },
+      });
+
+      function setConnectedUI(connected) {
+        startBtn.disabled = connected;
+        muteBtn.disabled = !connected;
+        endBtn.disabled = !connected;
+        chatInput.disabled = !connected;
+        sendBtn.disabled = !connected;
+      }
+
+      startBtn.addEventListener("click", async () => {
+        showError("");
+        startBtn.disabled = true;
+        setStatus("Connecting…");
+
+        try {
+          const res = await fetch("/api/voice/start", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          });
+          const params = await res.json();
+          if (!res.ok) {
+            throw new Error(params?.info || params?.error?.message || `HTTP ${res.status}`);
+          }
+
+          client = new PipecatClient({
+            transport: createVoqalizeTransport(),
+            enableMic: true,
+          });
+
+          client.on(RTVIEvent.BotReady, () => {
+            setConnectedUI(true);
+            setStatus("Connected", "live");
+            addMessage("meta", "Connected to Unwritten voice agent.");
+          });
+          client.on(RTVIEvent.UserStartedSpeaking, () => setStatus("Listening…", "live"));
+          client.on(RTVIEvent.UserStoppedSpeaking, () => setStatus("Thinking…"));
+          client.on(RTVIEvent.BotStartedSpeaking, () => setStatus("Speaking…", "speaking"));
+          client.on(RTVIEvent.BotStoppedSpeaking, () => setStatus("Connected", "live"));
+          client.on(RTVIEvent.UserTranscript, (data) => {
+            if (data?.final && data?.text) addMessage("user", data.text);
+          });
+          client.on(RTVIEvent.BotTranscript, (data) => {
+            if (data?.text) addMessage("bot", data.text);
+          });
+          client.on(RTVIEvent.UICommand, (data) => {
+            if (data?.command) {
+              addMessage("meta", `Action: ${data.command} ${JSON.stringify(data.payload ?? {})}`);
+            }
+          });
+          client.on(RTVIEvent.Disconnected, () => {
+            setConnectedUI(false);
+            setStatus("Idle");
+            addMessage("meta", "Session ended.");
+          });
+
+          await client.connect(withRealHeaders(params));
+        } catch (err) {
+          showError(err instanceof Error ? err.message : "Failed to connect.");
+          setConnectedUI(false);
+          setStatus("Error", "error");
+        }
+      });
+
+      muteBtn.addEventListener("click", () => {
+        if (!client) return;
+        muted = !muted;
+        client.enableMic(!muted);
+        muteBtn.textContent = muted ? "Unmute Mic" : "Mute Mic";
+      });
+
+      endBtn.addEventListener("click", async () => {
+        if (!client) return;
+        client.disconnectBot();
+        await client.disconnect();
+        client = null;
+        muted = false;
+        muteBtn.textContent = "Mute Mic";
+        setConnectedUI(false);
+        setStatus("Idle");
+      });
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text || !client) return;
+        chatInput.value = "";
+        addMessage("user", text);
+        await client.sendText(text);
+      });
+    </script>
+  </body>
+</html>

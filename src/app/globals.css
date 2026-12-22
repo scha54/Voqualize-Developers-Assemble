@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #faf7f2;
+  --surface-card: #fffdf9;
+  --surface-muted: #f2ece2;
+  --surface-ink: #172b2a;
+  --surface-ink-soft: #4e6361;
+  --border-warm: #e4dbcd;
+  --accent-guide: #c86432;
+  --accent-guide-hover: #b25527;
+  --accent-guide-soft: #faece3;
+  --accent-verify: #2d6a4f;
+  --accent-verify-soft: #e7f3ec;
+  --accent-warn: #b45309;
+  --accent-warn-soft: #fef4e2;
+  --accent-error: #b42318;
+  --accent-error-soft: #fdedeb;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-devanagari), var(--font-bengali), system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--surface-ink);
+  font-family: var(--font-jakarta), var(--font-devanagari), var(--font-bengali), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes spotlight-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 100, 50, 0.42), 0 0 0 3px rgba(200, 100, 50, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(200, 100, 50, 0.08), 0 0 0 3px rgba(200, 100, 50, 0.95);
+  }
+}
+
+.unwritten-spotlight-active {
+  animation: spotlight-pulse 2s ease-in-out infinite;
+  border-color: var(--accent-guide) !important;
+  background-color: #fff8f3 !important;
+}
+
+@keyframes avatar-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.015);
+  }
+}
+
+.avatar-breathe {
+  animation: avatar-breathe 4s ease-in-out infinite;
+}
+
+@keyframes sound-wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-bar {
+  animation: sound-wave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

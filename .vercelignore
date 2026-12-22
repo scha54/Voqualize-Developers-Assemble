@@ -1,0 +1,8 @@
+# Do not upload local Python environments or standalone Express demo to Vercel
+.venv
+brain
+simple-voice-app
+supabase
+.env
+.env.local
+.env*.local
